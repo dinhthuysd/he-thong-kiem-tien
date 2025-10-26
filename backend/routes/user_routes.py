@@ -1,0 +1,158 @@
+from fastapi import APIRouter, HTTPException, status, Depends, Request, UploadFile, File
+from models import MessageResponse, KYCSubmission
+from middleware import get_current_user, log_audit
+from database import get_db
+from typing import Dict, List
+from datetime import datetime, timezone
+import uuid
+import os
+from pathlib import Path
+
+router = APIRouter(prefix="/user", tags=["User Operations"])
+
+# Create uploads directory if it doesn't exist
+UPLOAD_DIR = Path("/app/backend/uploads/kyc")
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+@router.post("/kyc/submit", response_model=MessageResponse)
+async def submit_kyc(
+    id_type: str,
+    files: List[UploadFile] = File(...),
+    current_user: Dict = Depends(get_current_user),
+    request: Request = None,
+    db = Depends(get_db)
+):
+    """
+    Submit KYC documents for verification
+    """
+    # Check if user already has pending or approved KYC
+    existing_kyc = await db.kyc_submissions.find_one({
+        "user_id": current_user['id'],
+        "status": {"$in": ["pending", "approved"]}
+    })
+    
+    if existing_kyc:
+        if existing_kyc['status'] == 'approved':
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Your KYC is already approved"
+            )
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="You already have a pending KYC submission"
+            )
+    
+    # Validate file types
+    allowed_extensions = {'.jpg', '.jpeg', '.png', '.pdf'}
+    file_ids = []
+    
+    try:
+        # Save files
+        for file in files:
+            # Check file extension
+            file_ext = os.path.splitext(file.filename)[1].lower()
+            if file_ext not in allowed_extensions:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Invalid file type: {file.filename}. Only JPG, PNG, and PDF are allowed"
+                )
+            
+            # Generate unique filename
+            file_id = str(uuid.uuid4())
+            filename = f"{file_id}{file_ext}"
+            file_path = UPLOAD_DIR / filename
+            
+            # Save file
+            with open(file_path, "wb") as buffer:
+                content = await file.read()
+                buffer.write(content)
+            
+            file_ids.append(file_id)
+    
+    except Exception as e:
+        # Clean up any uploaded files if error occurs
+        for file_id in file_ids:
+            for ext in allowed_extensions:
+                file_path = UPLOAD_DIR / f"{file_id}{ext}"
+                if file_path.exists():
+                    file_path.unlink()
+        
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error uploading files: {str(e)}"
+        )
+    
+    # Create KYC submission
+    kyc_submission = KYCSubmission(
+        user_id=current_user['id'],
+        id_type=id_type,
+        file_ids=file_ids
+    )
+    
+    kyc_doc = kyc_submission.model_dump()
+    kyc_doc['created_at'] = kyc_doc['created_at'].isoformat()
+    
+    await db.kyc_submissions.insert_one(kyc_doc)
+    
+    # Update user KYC status to pending
+    await db.users.update_one(
+        {"id": current_user['id']},
+        {"$set": {"kyc_status": "pending"}}
+    )
+    
+    # Log audit
+    await log_audit(
+        db, current_user['id'], "kyc_submitted",
+        {"kyc_id": kyc_submission.id, "id_type": id_type, "files_count": len(file_ids)},
+        request.client.host if request else None,
+        request.headers.get("user-agent") if request else None
+    )
+    
+    return MessageResponse(message="KYC documents submitted successfully. Please wait for admin review.")
+
+@router.get("/kyc/status")
+async def get_kyc_status(
+    current_user: Dict = Depends(get_current_user),
+    db = Depends(get_db)
+):
+    """
+    Get user's KYC submission status
+    """
+    kyc = await db.kyc_submissions.find_one(
+        {"user_id": current_user['id']},
+        {"_id": 0}
+    )
+    
+    if not kyc:
+        return {
+            "status": "not_submitted",
+            "message": "You haven't submitted KYC documents yet"
+        }
+    
+    return {
+        "status": kyc['status'],
+        "id_type": kyc.get('id_type'),
+        "submitted_at": kyc.get('created_at'),
+        "reviewed_at": kyc.get('reviewed_at'),
+        "admin_note": kyc.get('admin_note')
+    }
+
+@router.get("/profile")
+async def get_user_profile(
+    current_user: Dict = Depends(get_current_user),
+    db = Depends(get_db)
+):
+    """Get current user profile"""
+    user = await db.users.find_one(
+        {"id": current_user['id']},
+        {"_id": 0, "password_hash": 0, "totp_secret": 0}
+    )
+    
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="User not found"
+        )
+    
+    return user
