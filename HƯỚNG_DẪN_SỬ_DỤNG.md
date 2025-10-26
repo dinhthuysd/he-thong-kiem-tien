@@ -41,7 +41,7 @@ Hệ thống KYC đã được tích hợp hoàn chỉnh với các tính năng 
 
 ### 1. **URL Website:**
 ```
-https://tradex-portal-1.preview.emergentagent.com
+https://verify-hub-5.preview.emergentagent.com
 ```
 
 ### 2. **Đăng nhập Admin:**
@@ -208,7 +208,7 @@ curl http://localhost:8001/api/
 
 ### 2. Kiểm tra Frontend đang chạy:
 ```
-https://tradex-portal-1.preview.emergentagent.com
+https://verify-hub-5.preview.emergentagent.com
 ```
 
 ### 3. Kiểm tra Telegram Bot:
