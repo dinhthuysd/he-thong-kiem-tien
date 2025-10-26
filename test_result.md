@@ -318,11 +318,17 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Complete login flow test"
-    - "Navigation test"
-    - "Logout test"
+    - "KYC auto-analysis logic"
+    - "KYC admin settings API"
+    - "KYC management APIs"
+    - "KYC statistics API"
+    - "Admin KYC Settings page"
+    - "Admin KYC management page"
+    - "KYC Timeline/History display"
+    - "KYC Statistics and Charts"
+    - "KYC File Viewer"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
