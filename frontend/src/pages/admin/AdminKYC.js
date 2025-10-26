@@ -417,7 +417,7 @@ const AdminKYC = () => {
                             className="px-4 py-2 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 transition-colors flex items-center gap-2 whitespace-nowrap"
                             data-testid={`timeline-btn-${submission.id}`}
                           >
-                            <Timeline className="w-4 h-4" />
+                            <History className="w-4 h-4" />
                             Timeline
                           </button>
                           {statusFilter === 'pending' && (
