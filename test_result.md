@@ -102,7 +102,7 @@
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
 
-user_problem_statement: "Fix login errors, install all dependencies, and test complete login flow. Then create a zip file of the working project."
+user_problem_statement: "Implement comprehensive KYC (Know Your Customer) feature with auto-analysis, admin settings, management dashboard, statistics/charts, and file viewer. Fix Timeline icon compilation error and validate complete KYC workflow."
 
 backend:
   - task: "Install missing dependencies"
