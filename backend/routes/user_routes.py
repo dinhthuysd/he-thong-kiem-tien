@@ -90,7 +90,36 @@ async def submit_kyc(
             detail=f"Error uploading files: {str(e)}"
         )
     
-    # Create KYC submission
+    # ===== TỰ ĐỘNG PHÂN TÍCH DOCUMENTS =====
+    analysis_results = []
+    overall_validation_score = 0
+    
+    for i, file_path in enumerate(file_paths):
+        # Skip PDF files for now (image analysis only)
+        if not file_path.lower().endswith('.pdf'):
+            try:
+                # Analyze document
+                validation_result = KYCDocumentAnalyzer.validate_document(file_path, id_type)
+                analysis_results.append({
+                    'file_id': file_ids[i],
+                    'analysis': validation_result
+                })
+                overall_validation_score += validation_result.get('validation_score', 0)
+            except Exception as e:
+                analysis_results.append({
+                    'file_id': file_ids[i],
+                    'analysis': {'error': str(e), 'validation_score': 0}
+                })
+    
+    # Calculate average validation score
+    if analysis_results:
+        overall_validation_score = overall_validation_score / len(analysis_results)
+    
+    # Determine auto-approval
+    auto_approved = overall_validation_score >= 80
+    requires_review = overall_validation_score < 80
+    
+    # Create KYC submission with analysis
     kyc_submission = KYCSubmission(
         user_id=current_user['id'],
         id_type=id_type,
@@ -100,12 +129,28 @@ async def submit_kyc(
     kyc_doc = kyc_submission.model_dump()
     kyc_doc['created_at'] = kyc_doc['created_at'].isoformat()
     
+    # Add analysis results
+    kyc_doc['analysis'] = {
+        'validation_score': round(overall_validation_score, 2),
+        'auto_approved': auto_approved,
+        'requires_manual_review': requires_review,
+        'file_analyses': analysis_results,
+        'analyzed_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Set initial status based on analysis
+    if auto_approved:
+        kyc_doc['status'] = 'approved'
+        kyc_doc['reviewed_at'] = datetime.now(timezone.utc).isoformat()
+        kyc_doc['admin_note'] = 'Automatically approved based on quality analysis'
+    
     await db.kyc_submissions.insert_one(kyc_doc)
     
-    # Update user KYC status to pending
+    # Update user KYC status
+    new_kyc_status = 'verified' if auto_approved else 'pending'
     await db.users.update_one(
         {"id": current_user['id']},
-        {"$set": {"kyc_status": "pending"}}
+        {"$set": {"kyc_status": new_kyc_status}}
     )
     
     # Log audit
