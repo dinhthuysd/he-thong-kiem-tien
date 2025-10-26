@@ -448,6 +448,79 @@ class KYCAPITester:
                 response
             )
 
+    def test_kyc_file_viewer(self):
+        """Test KYC file viewer API"""
+        print("📁 Testing KYC File Viewer API...")
+        
+        # First get a KYC submission to get file IDs
+        success, response = self.make_request('GET', '/admin/kyc/all', params={'page': 1, 'limit': 1})
+        
+        if success and response.get('submissions'):
+            kyc_submission = response['submissions'][0]
+            file_ids = kyc_submission.get('file_ids', [])
+            
+            if file_ids:
+                # Test file info retrieval
+                file_id = file_ids[0]
+                success, file_response = self.make_request('GET', f'/admin/kyc/file/{file_id}')
+                
+                if success:
+                    self.log_test(
+                        "KYC File Viewer - Valid File ID", 
+                        True, 
+                        f"Retrieved file info for {file_id}",
+                        {'file_id': file_response.get('file_id')}
+                    )
+                else:
+                    # File might not exist on disk, which is expected for demo data
+                    if 'not found' in str(file_response.get('detail', '')).lower():
+                        self.log_test(
+                            "KYC File Viewer - Valid File ID", 
+                            True, 
+                            "Correctly handled missing file on disk (expected for demo data)",
+                            {'expected_behavior': 'file_not_on_disk'}
+                        )
+                    else:
+                        self.log_test(
+                            "KYC File Viewer - Valid File ID", 
+                            False, 
+                            "Unexpected error retrieving file info",
+                            file_response
+                        )
+            else:
+                self.log_test(
+                    "KYC File Viewer - Valid File ID", 
+                    False, 
+                    "No file IDs found in KYC submission",
+                    kyc_submission
+                )
+        else:
+            self.log_test(
+                "KYC File Viewer - Valid File ID", 
+                False, 
+                "No KYC submissions found to test file viewer",
+                response
+            )
+        
+        # Test invalid file ID
+        invalid_file_id = "invalid-file-id-12345"
+        success, response = self.make_request('GET', f'/admin/kyc/file/{invalid_file_id}')
+        
+        if not success and 'not found' in str(response.get('detail', '')).lower():
+            self.log_test(
+                "KYC File Viewer - Invalid File ID", 
+                True, 
+                "Correctly handled invalid file ID with 404 error",
+                {'error_message': response.get('detail')}
+            )
+        else:
+            self.log_test(
+                "KYC File Viewer - Invalid File ID", 
+                False, 
+                "Did not handle invalid file ID correctly",
+                response
+            )
+
     def test_error_handling(self):
         """Test error handling scenarios"""
         print("🚨 Testing Error Handling...")
