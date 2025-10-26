@@ -386,6 +386,12 @@ class SystemSettings(BaseModel):
     # KYC settings
     kyc_required_for_withdrawal: bool = True
     kyc_required_amount_threshold: float = 1000.0
+    kyc_auto_approval_enabled: bool = True
+    kyc_auto_approval_threshold: float = 80.0  # Min score for auto approval
+    kyc_quality_threshold: float = 60.0  # Min quality score
+    kyc_require_face_detection: bool = True
+    kyc_allowed_id_types: List[str] = ["passport", "national_id", "driver_license"]
+    kyc_max_file_size_mb: float = 10.0
     
     # Web3 settings
     eth_network: str = "mainnet"  # mainnet, goerli, sepolia
