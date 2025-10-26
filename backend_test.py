@@ -582,6 +582,7 @@ class KYCAPITester:
         self.test_kyc_statistics()
         self.test_kyc_management_apis()
         self.test_kyc_timeline_api()
+        self.test_kyc_file_viewer()
         self.test_kyc_settings_api()
         self.test_error_handling()
         
