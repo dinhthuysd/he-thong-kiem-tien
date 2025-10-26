@@ -197,7 +197,7 @@ class KYCAPITester:
                 response
             )
         
-        # Test with status filter
+        # Test with status filter (pending)
         success, response = self.make_request('GET', '/admin/kyc/all', params={
             'page': 1, 
             'limit': 10, 
@@ -206,18 +206,41 @@ class KYCAPITester:
         
         if success:
             self.log_test(
-                "KYC Management - Status Filter", 
+                "KYC Management - Pending Filter", 
                 True, 
                 f"Retrieved {len(response.get('submissions', []))} pending submissions",
                 {'filtered_count': len(response.get('submissions', []))}
             )
         else:
             self.log_test(
-                "KYC Management - Status Filter", 
+                "KYC Management - Pending Filter", 
                 False, 
-                "Failed to retrieve filtered KYC submissions",
+                "Failed to retrieve pending KYC submissions",
                 response
             )
+        
+        # Test with different status filters
+        for status in ['approved', 'rejected']:
+            success, response = self.make_request('GET', '/admin/kyc/all', params={
+                'page': 1, 
+                'limit': 10, 
+                'status_filter': status
+            })
+            
+            if success:
+                self.log_test(
+                    f"KYC Management - {status.title()} Filter", 
+                    True, 
+                    f"Retrieved {len(response.get('submissions', []))} {status} submissions",
+                    {'status': status, 'count': len(response.get('submissions', []))}
+                )
+            else:
+                self.log_test(
+                    f"KYC Management - {status.title()} Filter", 
+                    False, 
+                    f"Failed to retrieve {status} KYC submissions",
+                    response
+                )
         
         # Test pagination edge case
         success, response = self.make_request('GET', '/admin/kyc/all', params={
@@ -237,6 +260,28 @@ class KYCAPITester:
                 "KYC Management - Pagination Edge Case", 
                 False, 
                 "Failed to handle pagination edge case",
+                response
+            )
+        
+        # Test search functionality
+        success, response = self.make_request('GET', '/admin/kyc/all', params={
+            'page': 1, 
+            'limit': 10,
+            'search': 'demo'
+        })
+        
+        if success:
+            self.log_test(
+                "KYC Management - Search", 
+                True, 
+                f"Search functionality working, found {len(response.get('submissions', []))} results",
+                {'search_results': len(response.get('submissions', []))}
+            )
+        else:
+            self.log_test(
+                "KYC Management - Search", 
+                False, 
+                "Failed to test search functionality",
                 response
             )
 
