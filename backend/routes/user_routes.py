@@ -51,6 +51,7 @@ async def submit_kyc(
     # Validate file types
     allowed_extensions = {'.jpg', '.jpeg', '.png', '.pdf'}
     file_ids = []
+    file_paths = []
     
     try:
         # Save files
@@ -74,6 +75,7 @@ async def submit_kyc(
                 buffer.write(content)
             
             file_ids.append(file_id)
+            file_paths.append(str(file_path))
     
     except Exception as e:
         # Clean up any uploaded files if error occurs
