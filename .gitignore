@@ -79,3 +79,4 @@ agenthub/agents/youtube/db
 # Mobile development
 android-sdk/ uploaded_project.zip
 uploaded_project.zip
+frontend/node_modules/.cache/default-development/3.pack

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { Progress } from '../../components/ui/progress';
-import { Shield, Check, X, Eye, Search, FileText, Calendar, User, TrendingUp, Clock, BarChart3, Image as ImageIcon, FileImage, Timeline } from 'lucide-react';
+import { Shield, Check, X, Eye, Search, FileText, Calendar, User, TrendingUp, Clock, BarChart3, Image as ImageIcon, FileImage, History } from 'lucide-react';
 import api from '../../services/api';
 
 const AdminKYC = () => {
