@@ -7,6 +7,11 @@ from datetime import datetime, timezone
 import uuid
 import os
 from pathlib import Path
+import sys
+
+# Add utils to path
+sys.path.append('/app/backend')
+from utils.kyc_analyzer import KYCDocumentAnalyzer
 
 router = APIRouter(prefix="/user", tags=["User Operations"])
 
