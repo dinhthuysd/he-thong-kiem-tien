@@ -110,6 +110,7 @@ api_router.include_router(admin_management_router)
 api_router.include_router(admin_advanced_router)
 api_router.include_router(web3_router)
 api_router.include_router(user_router)
+api_router.include_router(admin_kyc_router)
 
 app.include_router(api_router)
 
