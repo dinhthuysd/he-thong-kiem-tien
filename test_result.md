@@ -140,6 +140,54 @@ backend:
       - working: true
         agent: "main"
         comment: "Admin login API working correctly. Successfully authenticated with admin@trading.com / Admin@123456"
+  
+  - task: "KYC auto-analysis logic"
+    implemented: true
+    working: "NA"
+    file: "utils/kyc_analyzer.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Implemented automated KYC document analysis with image quality checks, format validation. Needs testing."
+  
+  - task: "KYC admin settings API"
+    implemented: true
+    working: "NA"
+    file: "routes/admin_advanced.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "API endpoints for fetching and updating KYC configuration settings. Needs testing."
+  
+  - task: "KYC management APIs"
+    implemented: true
+    working: "NA"
+    file: "routes/admin_kyc.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Endpoints for listing pending KYC, fetching details, timeline, approve/reject operations. Needs testing."
+  
+  - task: "KYC statistics API"
+    implemented: true
+    working: "NA"
+    file: "routes/admin_kyc.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: "NA"
+        agent: "main"
+        comment: "Statistics endpoint with charts and reports data for KYC requests. Needs testing."
 
 frontend:
   - task: "Install frontend dependencies"
