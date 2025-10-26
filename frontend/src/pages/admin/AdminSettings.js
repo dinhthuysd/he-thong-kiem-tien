@@ -4,9 +4,10 @@ import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Label } from '../../components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
+import { Switch } from '../../components/ui/switch';
 import { useToast } from '../../hooks/use-toast';
 import adminService from '../../services/adminService';
-import { Settings, DollarSign, TrendingUp, Lock, Coins } from 'lucide-react';
+import { Settings, DollarSign, TrendingUp, Lock, Coins, Shield, FileCheck } from 'lucide-react';
 
 const AdminSettings = () => {
   const { toast } = useToast();
@@ -81,6 +82,13 @@ const AdminSettings = () => {
     }));
   };
 
+  const updateArraySetting = (key, value) => {
+    setSettings(prev => ({
+      ...prev,
+      [key]: value.split(',').map(v => v.trim()).filter(v => v)
+    }));
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -97,7 +105,7 @@ const AdminSettings = () => {
       <div className="flex justify-between items-center">
         <div>
           <h1 className="text-3xl font-bold text-slate-900">System Settings</h1>
-          <p className="text-slate-600 mt-1">Configure platform fees, limits, and parameters</p>
+          <p className="text-slate-600 mt-1">Configure platform fees, limits, KYC, and parameters</p>
         </div>
         <div className="flex space-x-2">
           <Button variant="outline" onClick={handleReset}>
@@ -118,6 +126,10 @@ const AdminSettings = () => {
           <TabsTrigger value="limits">
             <Lock className="w-4 h-4 mr-2" />
             Limits
+          </TabsTrigger>
+          <TabsTrigger value="kyc">
+            <Shield className="w-4 h-4 mr-2" />
+            KYC Configuration
           </TabsTrigger>
           <TabsTrigger value="staking">
             <Coins className="w-4 h-4 mr-2" />
@@ -232,16 +244,152 @@ const AdminSettings = () => {
                     onChange={(e) => updateSetting('daily_withdrawal_limit', e.target.value)}
                   />
                 </div>
-                <div>
-                  <Label htmlFor="kyc_required_amount_threshold">KYC Required Above</Label>
-                  <Input
-                    id="kyc_required_amount_threshold"
-                    type="number"
-                    step="1"
-                    value={settings?.kyc_required_amount_threshold || 0}
-                    onChange={(e) => updateSetting('kyc_required_amount_threshold', e.target.value)}
-                  />
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="kyc">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileCheck className="w-5 h-5 text-blue-600" />
+                KYC Auto-Verification Configuration
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Auto Approval Settings */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-slate-900">Auto-Approval Settings</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between p-4 border border-slate-200 rounded-lg">
+                    <div>
+                      <Label htmlFor="kyc_auto_approval_enabled">Enable Auto-Approval</Label>
+                      <p className="text-sm text-slate-500">Automatically approve high-quality submissions</p>
+                    </div>
+                    <Switch
+                      id="kyc_auto_approval_enabled"
+                      checked={settings?.kyc_auto_approval_enabled || false}
+                      onCheckedChange={(checked) => updateSetting('kyc_auto_approval_enabled', checked)}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between p-4 border border-slate-200 rounded-lg">
+                    <div>
+                      <Label htmlFor="kyc_require_face_detection">Require Face Detection</Label>
+                      <p className="text-sm text-slate-500">Require valid face in ID photos</p>
+                    </div>
+                    <Switch
+                      id="kyc_require_face_detection"
+                      checked={settings?.kyc_require_face_detection || false}
+                      onCheckedChange={(checked) => updateSetting('kyc_require_face_detection', checked)}
+                    />
+                  </div>
                 </div>
+              </div>
+
+              {/* Quality Thresholds */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-slate-900">Quality Thresholds</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="kyc_auto_approval_threshold">Auto-Approval Score Threshold (%)</Label>
+                    <Input
+                      id="kyc_auto_approval_threshold"
+                      type="number"
+                      step="1"
+                      min="0"
+                      max="100"
+                      value={settings?.kyc_auto_approval_threshold || 80}
+                      onChange={(e) => updateSetting('kyc_auto_approval_threshold', e.target.value)}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">Minimum validation score for auto-approval (recommended: 80)</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="kyc_quality_threshold">Minimum Quality Score (%)</Label>
+                    <Input
+                      id="kyc_quality_threshold"
+                      type="number"
+                      step="1"
+                      min="0"
+                      max="100"
+                      value={settings?.kyc_quality_threshold || 60}
+                      onChange={(e) => updateSetting('kyc_quality_threshold', e.target.value)}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">Minimum image quality score (recommended: 60)</p>
+                  </div>
+                  <div>
+                    <Label htmlFor="kyc_max_file_size_mb">Max File Size (MB)</Label>
+                    <Input
+                      id="kyc_max_file_size_mb"
+                      type="number"
+                      step="0.5"
+                      min="1"
+                      max="50"
+                      value={settings?.kyc_max_file_size_mb || 10}
+                      onChange={(e) => updateSetting('kyc_max_file_size_mb', e.target.value)}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Requirements */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-slate-900">KYC Requirements</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="flex items-center justify-between p-4 border border-slate-200 rounded-lg">
+                    <div>
+                      <Label htmlFor="kyc_required_for_withdrawal">KYC Required for Withdrawal</Label>
+                      <p className="text-sm text-slate-500">Users must complete KYC to withdraw</p>
+                    </div>
+                    <Switch
+                      id="kyc_required_for_withdrawal"
+                      checked={settings?.kyc_required_for_withdrawal || false}
+                      onCheckedChange={(checked) => updateSetting('kyc_required_for_withdrawal', checked)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="kyc_required_amount_threshold">KYC Required Above Amount</Label>
+                    <Input
+                      id="kyc_required_amount_threshold"
+                      type="number"
+                      step="100"
+                      value={settings?.kyc_required_amount_threshold || 1000}
+                      onChange={(e) => updateSetting('kyc_required_amount_threshold', e.target.value)}
+                    />
+                    <p className="text-xs text-slate-500 mt-1">Threshold amount for mandatory KYC</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Allowed ID Types */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-slate-900">Allowed ID Types</h3>
+                <div>
+                  <Label htmlFor="kyc_allowed_id_types">Accepted Document Types</Label>
+                  <Input
+                    id="kyc_allowed_id_types"
+                    type="text"
+                    value={(settings?.kyc_allowed_id_types || []).join(', ')}
+                    onChange={(e) => updateArraySetting('kyc_allowed_id_types', e.target.value)}
+                    placeholder="passport, national_id, driver_license"
+                  />
+                  <p className="text-xs text-slate-500 mt-1">Comma-separated list of accepted ID types</p>
+                </div>
+              </div>
+
+              {/* Info Box */}
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mt-6">
+                <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                  <FileCheck className="w-4 h-4" />
+                  Auto-Verification Features
+                </h4>
+                <ul className="text-sm text-blue-800 space-y-1">
+                  <li>• <strong>Image Quality Analysis:</strong> Resolution, brightness, sharpness, contrast</li>
+                  <li>• <strong>Document Type Detection:</strong> Automatic ID type recognition</li>
+                  <li>• <strong>Face Detection:</strong> Validates presence of face in photo IDs</li>
+                  <li>• <strong>Blur Detection:</strong> Ensures document clarity</li>
+                  <li>• <strong>Edge Detection:</strong> Validates document boundaries</li>
+                </ul>
               </div>
             </CardContent>
           </Card>
