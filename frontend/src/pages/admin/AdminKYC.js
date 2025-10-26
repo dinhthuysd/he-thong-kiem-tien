@@ -612,7 +612,7 @@ const AdminKYC = () => {
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-slate-200">
               <h2 className="text-2xl font-bold text-slate-900 flex items-center gap-2">
-                <Timeline className="w-6 h-6 text-blue-600" />
+                <History className="w-6 h-6 text-blue-600" />
                 KYC Submission Timeline
               </h2>
               <p className="text-sm text-slate-600 mt-1">Status: <span className="font-medium capitalize">{timelineData.current_status}</span></p>
