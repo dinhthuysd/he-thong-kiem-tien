@@ -432,6 +432,12 @@ class SystemSettingsUpdate(BaseModel):
     # KYC settings
     kyc_required_for_withdrawal: Optional[bool] = None
     kyc_required_amount_threshold: Optional[float] = None
+    kyc_auto_approval_enabled: Optional[bool] = None
+    kyc_auto_approval_threshold: Optional[float] = None
+    kyc_quality_threshold: Optional[float] = None
+    kyc_require_face_detection: Optional[bool] = None
+    kyc_allowed_id_types: Optional[List[str]] = None
+    kyc_max_file_size_mb: Optional[float] = None
     
     # Web3 settings
     eth_network: Optional[str] = None
