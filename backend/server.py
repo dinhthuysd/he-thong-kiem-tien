@@ -16,6 +16,7 @@ from routes.admin_management import router as admin_management_router
 from routes.admin_advanced import router as admin_advanced_router
 from routes.web3 import router as web3_router
 from routes.user_routes import router as user_router
+from routes.admin_kyc import router as admin_kyc_router
 
 # --------------------
 # Load environment
