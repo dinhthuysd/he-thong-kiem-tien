@@ -12,9 +12,13 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from security import hash_password
+from dotenv import load_dotenv
 
-MONGO_URL = "mongodb://localhost:27017"
-DB_NAME = "test_database"
+# Load environment variables
+load_dotenv()
+
+MONGO_URL = os.getenv("MONGO_URL", "mongodb://localhost:27017")
+DB_NAME = os.getenv("DB_NAME", "trading_db")
 
 async def seed_demo_data():
     """Seed demo users and KYC submissions"""
