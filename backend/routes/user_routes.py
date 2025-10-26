@@ -156,12 +156,28 @@ async def submit_kyc(
     # Log audit
     await log_audit(
         db, current_user['id'], "kyc_submitted",
-        {"kyc_id": kyc_submission.id, "id_type": id_type, "files_count": len(file_ids)},
+        {
+            "kyc_id": kyc_submission.id, 
+            "id_type": id_type, 
+            "files_count": len(file_ids),
+            "validation_score": round(overall_validation_score, 2),
+            "auto_approved": auto_approved
+        },
         request.client.host if request else None,
         request.headers.get("user-agent") if request else None
     )
     
-    return MessageResponse(message="KYC documents submitted successfully. Please wait for admin review.")
+    # Return appropriate message
+    if auto_approved:
+        return MessageResponse(
+            message="KYC documents submitted and automatically approved! Your account is now verified.",
+            success=True
+        )
+    else:
+        return MessageResponse(
+            message="KYC documents submitted successfully. Please wait for admin review.",
+            success=True
+        )
 
 @router.get("/kyc/status")
 async def get_kyc_status(
